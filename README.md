@@ -1,59 +1,135 @@
-# What do players write about in Dog Escape and Cat Escape?
+# 🐶🐱 What do players write about in Dog Escape and Cat Escape?
 
-A small, reproducible analysis of **public app store reviews** for two mobile games, *Dog Escape* and *Cat Escape* (Sunday GmbH). It asks whether players talk mostly about the **companion** side of the games (the pet, bonding, caring) or about **ads and difficulty**, and whether that mix and the average rating change over time.
+> A small side project that reads thousands of public app store reviews and asks one simple question:
+> **do players talk about the cute pet, or about ads and difficulty?**
 
-> Independent portfolio project. Not affiliated with or endorsed by Sunday GmbH. It uses public review text only: no internal data, no logins, and no reviewer names are stored.
+*Independent portfolio project. Not affiliated with or endorsed by Sunday GmbH. It uses public review text only: no internal data, no logins, no reviewer names.*
 
-## Key findings
+---
 
-All numbers come from about 7,900 English reviews labelled with an LLM and checked by hand (see [Validation](#validation)). Findings are *associations*, not causes.
+## ⚡ The short version
 
-- **Most reviews are short praise.** 43% of Dog Escape and 60% of Cat Escape reviews name no specific topic ("fun game", "love it").
-- **Where a topic is named,** look, feel and gameplay come first (Dog 31%, Cat 25%), then the pet (about 20% / 13%) and ads (17% / 7%). The pet share is probably **overstated** (the model over-tags it, see below).
-- **Ads mentions rose over time** in both games. In Dog Escape they went from 4.6% to 16.3% of reviews between H2 2024 and H1 2025, while the average rating moved from 4.34 to 3.99 (Mann-Whitney p = 0.0006, small effect; two-proportion z-test on the ads share p < 0.001). This was the biggest visible shift among 51 comparisons, so read the p-values as indicative.
-- **Dog vs Cat:** Dog reviews mention ads and rewards more often, and the average rating is slightly lower (3.98 vs 4.12).
+| | |
+|---|---|
+| 📝 **Reviews read** | about 7,900 English reviews (2,367 Dog, 5,491 Cat) |
+| 🏷️ **Topics tracked** | 7 (ads, difficulty, bugs, rewards, the pet, look and gameplay, other) |
+| ✅ **Checked by hand** | 100 reviews, labelled without seeing the computer's answers |
+| 🔎 **Main finding** | Most reviews are just short praise. Where players name a topic, ads mentions grew over time, most clearly in Dog Escape. |
 
-## Pipeline
+⚠️ These are **patterns, not proof of cause**. Read every finding as "goes together with", never "is caused by".
 
-| Step | Command (run from the project root) | Output |
+---
+
+## 📊 What I found
+
+### 1. Most reviews are short praise 👍
+43% of Dog Escape and 60% of Cat Escape reviews name no topic at all. Think "fun game" or "love it".
+
+![What players write about](outputs/charts/1_what_players_write_about.png)
+
+When a topic *is* named:
+- 🎨 **Look, feel and gameplay** comes first (Dog 31%, Cat 25%)
+- 🐾 **The pet** is next (about 20% Dog, 13% Cat), though this number is probably too high (see "How much to trust it")
+- 📺 **Ads** follow (17% Dog, 7% Cat)
+
+### 2. Ads mentions grew over time 📈
+In Dog Escape, ads went from **4.6% to 16.3%** of reviews between the second half of 2024 and the first half of 2025. They stayed high afterwards. In Cat Escape the rise was slower, from about 7% in 2020 to around a quarter in 2026.
+
+![Topics over time](outputs/charts/2_topics_over_time.png)
+
+🧪 This was the **biggest jump out of 51 changes I compared**. When you look at that many, some big jumps happen by luck, so treat it as a strong hint, not a verdict.
+
+### 3. Ratings dipped too, mostly in Dog ⭐
+Dog Escape's average rating fell from **4.34 to 3.99** over the same jump, and sat near 3.6 in 2026. Cat Escape stayed steady near 4.1 until 2025, then dipped.
+
+![Average rating over time](outputs/charts/3_rating_over_time.png)
+
+### 4. Dog vs Cat 🆚
+Dog reviews mention ads about **9 percentage points more** often, and the average rating is a little lower (3.98 vs 4.12).
+
+---
+
+## 🛠️ How it works (6 steps)
+
+| Step | What happens | Command (run from the project folder) |
 |---|---|---|
-| 1. Collect | `python -m src.collect` | `data/raw/*.csv` |
-| 2. Clean | `python -m src.clean` | `data/clean/reviews_clean.csv`, `version_groups.csv` |
-| 3. Label (Gemini, fixed 7-topic list) | `python -m src.classify` (`--test` labels 25 reviews as a dry run) | `data/labels/labels.jsonl` |
-| 4. Validate by hand | `python -m src.validate make-sample`, fill in the file, then `python -m src.validate score` | `outputs/validation_summary.json`, `outputs/tables/validation_by_topic.csv` |
-| 5. Analyse | `python -m src.analyze` | `outputs/tables/*.csv` |
-| 5b. Test the biggest shift | `python -m src.shift_test` | `outputs/tables/biggest_shift_test.csv` |
-| 6. Charts | `python -m src.plots` | `outputs/charts/*.png` |
+| 1️⃣ **Collect** | Download public reviews from Google Play and the App Store | `python -m src.collect` |
+| 2️⃣ **Clean** | Remove duplicates, empty and non-English reviews; group by half-year | `python -m src.clean` |
+| 3️⃣ **Label** | An AI model (Gemini) tags each review with topics | `python -m src.classify` (add `--test` to try 25 first) |
+| 4️⃣ **Check by hand** | Make a random 100-review sample, label it myself, compare | `python -m src.validate make-sample`, then `python -m src.validate score` |
+| 5️⃣ **Analyse** | Work out topic shares and average ratings over time | `python -m src.analyze` and `python -m src.shift_test` |
+| 6️⃣ **Chart** | Draw the charts | `python -m src.plots` |
 
-Everything is cached to disk, so reruns are cheap and safe to interrupt. Labelling resumes where it stopped.
+💾 Everything is saved to disk as it goes, so you can stop and restart without losing work. Labelling picks up where it stopped.
 
-## Repository structure
+### 🏷️ The 7 topics
+Each review can have more than one topic.
+
+| Topic | In plain words |
+|---|---|
+| 📺 Ads | Complaints or comments about ads |
+| 🧩 Difficulty | Being stuck, levels too hard |
+| 🐛 Bugs | Crashes, glitches |
+| 💰 Rewards | Rewards, purchases, premium |
+| 🐾 The pet | Cute, caring, bonding |
+| 🎨 Look and gameplay | Graphics, feel, how it plays |
+| 💬 Other | Too vague to place ("fun game") |
+
+The **pet** and **ads** were chosen as the two key topics *before* looking at results, so I wasn't searching for whatever looked interesting.
+
+---
+
+## 🧐 How much to trust it
+
+I labelled 100 random reviews myself, without seeing the AI's answers, then compared. About two-thirds of reviews got exactly the same set of labels.
+
+| Topic | I found | AI found | When the AI tagged it, how often was it right? | How many of mine did it catch? | Agreement score* |
+|---|---|---|---|---|---|
+| 📺 Ads | 13 | 15 | 87% | 100% | **0.92** ✅ |
+| 🐛 Bugs | 3 | 4 | 75% | 100% | **0.85** ✅ |
+| 💬 Other | 62 | 50 | 96% | 77% | 0.68 |
+| 🐾 The pet | 12 | 17 | 59% | 83% | 0.64 ⚠️ |
+| 🎨 Look and gameplay | 24 | 23 | 70% | 67% | 0.58 |
+| 💰 Rewards | 3 | 10 | 30% | 100% | 0.44 ⚠️ |
+| 🧩 Difficulty | 0 | 9 | 0% | none to catch | not scored ⚠️ |
+
+*\*1.0 means perfect agreement. 0 means no better than guessing.*
+
+**What this means**
+- ✅ The **ads** label is solid, so findings about ads are the most reliable.
+- ⚠️ The **pet** label tags too much generic praise, so the pet share is probably too high.
+- ⚠️ **Rewards** and **difficulty** are also over-tagged. My sample had no real difficulty examples at all.
+- With only 100 reviews, all of these numbers are rough.
+
+---
+
+## 🚧 Limits to keep in mind
+
+- 🔒 **Public data only.** No installs, retention, ad numbers or update history.
+- 🙋 **Reviewers are self-selected.** They are not all players.
+- 🌍 **English only**, one Google Play storefront. Apple's feed only returns recent reviews.
+- 📅 **Review dates, not app versions.** People often review long after updating, so I group by half-year.
+- 🤖 **AI labels are only as good as the hand check above.**
+- 🎲 **The Dog jump was picked after looking at 51 comparisons.** Updates, seasons and store features overlap, so it can't be tied to any one change.
+
+---
+
+## 🗂️ What's in the folder
 
 ```
-.
-├── src/
-│   ├── config.py        # paths, topic list, constants (every module imports from here)
-│   ├── collect.py       # Google Play (google-play-scraper) and Apple RSS feed (US, GB, DE)
-│   ├── clean.py         # dedupe, English filter, version groups, half-year periods, sampling weights
-│   ├── classify.py      # LLM labelling with a fixed taxonomy, JSON output, cached
-│   ├── validate.py      # blind 100-review hand check; agreement, precision, recall, kappa
-│   ├── analyze.py       # weighted topic shares and ratings with bootstrap 95% intervals
-│   ├── shift_test.py    # Mann-Whitney and z-test on the biggest shift
-│   └── plots.py         # charts
-├── notebooks/
-│   └── walkthrough.ipynb  # reads the outputs and walks through the results
-├── outputs/
-│   ├── tables/          # aggregates only (safe to publish)
-│   └── charts/
-├── data/                # raw, clean, labels, validation (git-ignored, not published)
-├── requirements.txt
-├── .env.example         # copy to .env and add your own API key
-└── README.md
+📁 src/          the code, one file per step
+📁 notebooks/    a walkthrough of the results
+📁 outputs/      tables and charts (summaries only, safe to share)
+📁 data/         the review data (kept private, not published)
+📄 requirements.txt   what to install
+📄 .env.example       template for your API key
 ```
 
-## Setup
+---
 
-Tested with Python 3.13 on Windows. On other systems, adjust the activation command.
+## 🚀 Run it yourself
+
+Tested with Python 3.13 on Windows (other systems: change the activation line).
 
 ```powershell
 python -m venv .venv
@@ -61,61 +137,24 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Step 3 needs a Gemini API key (the free tier is enough). Get one from Google AI Studio, then either copy `.env.example` to `.env` and fill it in, or set it for the current terminal:
+Step 3 needs a free Gemini API key from Google AI Studio. Copy `.env.example` to `.env` and paste your key in, or set it for the current window:
 
 ```powershell
 $env:GEMINI_API_KEY = "your-key-here"
 ```
 
-Never commit your key. `.env` is git-ignored. Free-tier limits and model names change, so the model can be overridden with the `GEMINI_MODEL` environment variable.
+🔑 Never share or commit your key. `.env` is already ignored by git.
 
-## Method
+🔄 The raw review data is **not** in this repository. Running the steps downloads the latest public reviews, so your numbers will differ slightly from mine as new reviews arrive.
 
-**1. Collection.** Google Play reviews (US storefront, English) come from `google-play-scraper`. App Store reviews come from Apple's public customer-reviews RSS feed for the US, GB and DE. Requests are spaced out politely and raw results are cached. Only review text, rating, date and app version are kept.
+---
 
-**2. Cleaning.** Remove duplicates, empty and emoji-only reviews, and non-English reviews (about 12% of reviews, similar across stores; language is detected with `langdetect`). Version strings are normalised and merged into groups so each has enough reviews (at least 150 on Play). Reviews are also assigned to **half-year periods** by review date, which is what the charts use because the version a review was written on is only approximate.
+## 🔭 What I'd do next
 
-**3. Topic labelling.** Each review can carry several of seven fixed topics: `ads`, `difficulty_or_stuck`, `bugs_or_crashes`, `rewards_or_monetization`, `companion_or_emotional`, `art_or_gameplay`, `other`. An LLM labels reviews in batches of 25 with a strict JSON schema, temperature 0 and cached results. The star rating is not shown to the model. Cat Escape on Google Play has about 18,500 English reviews, so at most 400 per version group were labelled; shares are **weighted back** to the full population.
+- ✏️ Write clearer definitions for the pet, rewards and difficulty topics, relabel, and re-check on a fresh hand-labelled sample
+- 🧮 Add a simple word-counting baseline and compare it with my hand labels
+- 🗃️ Rebuild the main tables in SQL as a cross-check
 
-**4. Validation.** I labelled a blind random sample of 100 reviews by hand (the model's labels hidden), then compared.
+---
 
-**5. Analysis.** Weighted topic shares and mean ratings per half-year with bootstrap 95% intervals (1,000 resamples). Periods with fewer than 100 labelled reviews are hidden. The two key topics (ads, the pet) were fixed in advance. For the biggest consecutive shift, a Mann-Whitney U test (ratings) and a two-proportion z-test (topic share) are run. Wording is deliberately cautious: "associated with", never "caused by".
-
-## Validation
-
-100 reviews, labelled by hand, compared with the model. Exact match on the full label set: 65%.
-
-| Topic | Human count | Model count | Agreement | Precision | Recall | Cohen's kappa |
-|---|---|---|---|---|---|---|
-| ads | 13 | 15 | 98% | 87% | 100% | 0.92 |
-| bugs_or_crashes | 3 | 4 | 99% | 75% | 100% | 0.85 |
-| other | 62 | 50 | 84% | 96% | 77% | 0.68 |
-| companion_or_emotional | 12 | 17 | 91% | 59% | 83% | 0.64 |
-| art_or_gameplay | 24 | 23 | 85% | 70% | 67% | 0.58 |
-| rewards_or_monetization | 3 | 10 | 93% | 30% | 100% | 0.44 |
-| difficulty_or_stuck | 0 | 9 | 91% | 0% | n/a | n/a |
-
-What this means: the **ads** label is reliable; the **pet** label (`companion_or_emotional`) over-tags generic praise, so its share is probably too high; rewards and difficulty are over-tagged too, and the sample had no difficulty positives. With only 100 reviews these estimates are noisy. Findings built on the ads label are the most robust.
-
-## Limitations
-
-- Public data only, no internal metrics (installs, retention, ad impressions, updates).
-- Reviewers are a self-selected group of players, not all players.
-- English only, one Google Play storefront; Apple's feed returns only recent reviews.
-- The app version a review was written on is approximate (people review long after updating), so periods use review dates.
-- Topic labels come from an LLM and are only as good as the hand check above; the pet topic is probably overstated.
-- The Dog shift was picked after looking at 51 comparisons. Updates overlap with seasons, campaigns and store featuring, so it cannot be attributed to any one change.
-
-## Reproducing and privacy
-
-Raw and derived review data is **not** included in this repository (`data/` is git-ignored). Running the pipeline downloads the current public reviews, so numbers will differ slightly from those above as new reviews arrive. Only aggregates and charts are committed.
-
-## Possible next steps
-
-- Tighten the definitions of the pet, rewards and difficulty topics, relabel, and re-validate on a fresh blind sample.
-- Add a simple supervised baseline (TF-IDF with logistic regression) checked against the hand labels.
-- Reproduce the main tables in SQL (for example DuckDB) as a cross-check.
-
-## Licence
-
-MIT 
+📜 **Licence:** MIT
