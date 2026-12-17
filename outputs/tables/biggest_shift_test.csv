@@ -1,0 +1,2 @@
+game,topic,from,to,n_from,n_to,rating_from,rating_to,mannwhitney_p,topic_share_from,topic_share_to,z,ztest_p,comparisons_looked_at
+dog,ads,2024-H2,2025-H1,587,350,4.34,3.99,0.0006059458331323903,4.6,16.3,6.06,1.384546477467552e-09,51

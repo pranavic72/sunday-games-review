@@ -1,0 +1,8 @@
+topic,n_human,n_model,agreement_%,precision_%,recall_%,kappa
+ads,13,15,98.0,86.7,100.0,0.92
+difficulty_or_stuck,3,9,94.0,33.3,100.0,0.48
+bugs_or_crashes,3,4,99.0,75.0,100.0,0.85
+rewards_or_monetization,3,10,93.0,30.0,100.0,0.44
+companion_or_emotional,12,17,91.0,58.8,83.3,0.64
+art_or_gameplay,24,23,85.0,69.6,66.7,0.58
+other,62,50,84.0,96.0,77.4,0.68

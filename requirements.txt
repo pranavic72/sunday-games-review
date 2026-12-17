@@ -1,0 +1,12 @@
+# Python 3.13 (what the project was built with); install: pip install -r requirements.txt
+pandas
+numpy
+scipy
+scikit-learn
+matplotlib
+requests
+google-play-scraper
+langdetect
+google-genai
+python-dotenv
+jupyter

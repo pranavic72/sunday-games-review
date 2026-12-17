@@ -1,0 +1,13 @@
+# environment and secrets
+.venv/
+.env
+
+__pycache__/
+.ipynb_checkpoints/
+
+# review text and derived data (public reviews, but not ours to republish)
+data/
+archive/
+
+# keep generated charts/tables in git, they contain only aggregates
+!outputs/

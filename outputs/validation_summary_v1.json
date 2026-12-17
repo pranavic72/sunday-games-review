@@ -1,0 +1,14 @@
+{
+  "done": true,
+  "n": 100,
+  "exact_match": 0.65,
+  "kappa_by_topic": {
+    "ads": 0.92,
+    "difficulty_or_stuck": NaN,
+    "bugs_or_crashes": 0.85,
+    "rewards_or_monetization": 0.44,
+    "companion_or_emotional": 0.64,
+    "art_or_gameplay": 0.58,
+    "other": 0.68
+  }
+}
