@@ -65,15 +65,19 @@ Dog reviews mention ads about **9 percentage points more** often, and the averag
 ### 🏷️ The 7 topics
 Each review can have more than one topic.
 
-| Topic | In plain words |
-|---|---|
-| 📺 Ads | Complaints or comments about ads |
-| 🧩 Difficulty | Being stuck, levels too hard |
-| 🐛 Bugs | Crashes, glitches |
-| 💰 Rewards | Rewards, purchases, premium |
-| 🐾 The pet | Cute, caring, bonding |
-| 🎨 Look and gameplay | Graphics, feel, how it plays |
-| 💬 Other | Too vague to place ("fun game") |
+| Topic | A review is tagged when it talks about | Sounds like |
+|---|---|---|
+| 📺 Ads | Ads, how often they appear, wanting no ads | "too many ads" |
+| 🐾 The pet | The pet itself: cute, bonding, caring, feeding, comfort | "I love my little dog" |
+| 🧩 Difficulty | Levels too hard or too easy, being stuck, unclear goals | "stuck on level 40" |
+| 💰 Rewards | Coins, lives, prices, purchases, paywalls, subscriptions | "costs too much" |
+| 🐛 Bugs | Crashes, freezes and glitches | "keeps crashing" |
+| 🎨 Look and gameplay | Graphics, animation, music, controls, general fun | "great graphics" |
+| 💬 Other | Anything else, or too vague to place | "nice game" |
+
+*The "sounds like" phrases are my own examples, not real reviews.*
+
+Topics, not feelings: praise and complaints about ads both count as ads.
 
 The **pet** and **ads** were chosen as the two key topics *before* looking at results, so I wasn't searching for whatever looked interesting.
 
@@ -110,6 +114,7 @@ I labelled 100 random reviews myself, without seeing the AI's answers, then comp
 - 🌍 **English only**, one Google Play storefront. Apple's feed only returns recent reviews.
 - 📅 **Review dates, not app versions.** People often review long after updating, so I group by half-year.
 - 🤖 **AI labels are only as good as the hand check above.**
+- 🐛 **The bugs topic had no written definition in the AI's instructions**, only its name. I'd add one next time.
 - 🎲 **The Dog jump was picked after looking at 51 comparisons.** Updates, seasons and store features overlap, so it can't be tied to any one change.
 
 ---
